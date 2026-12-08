@@ -50,14 +50,14 @@ message LicensingInfoResult {
   map<string, string> license_flags = 5;
   // Validity of a license as a timestamp.
   google.protobuf.Timestamp valid_until_timestamp = 6;
-  // Billing counters for this microservice's technology.
-  // Only populated when counter-based billing is active, i.e. when the
+  // Counters for this microservice's technology.
+  // Only populated when the license server meters usage, i.e. when the
   // microservice is using a floating license served by the LM-X license server.
-  // Node-locked and non-billing licenses leave this field empty.
+  // Node-locked licenses and licenses without counters leave this field empty.
   // Only the counters relevant to this microservice's technology are included;
   // counters for other technologies held by the same LM-X server are not
   // exposed here.
-  repeated BillingCounter billing_counters = 7;
+  repeated Counter counters = 7;
 }
 
 message ModelInfo {
@@ -67,16 +67,17 @@ message ModelInfo {
   string version = 2;
 }
 
-message BillingCounter {
+message Counter {
     // Counter name
     string name = 1;
     // Human-readable unit for values accumulated by this counter (e.g. `"seconds"`).
     string unit = 2;
     // Current consumption of the counter
     uint32 consumed = 3;
-    // Maximum capacity of the counter
+    // Maximum capacity of the counter; 0 when the counter is unlimited
     uint32 capacity = 4;
-    // Whether the counter is unlimited (consumed value is not tracked)
+    // Whether the counter has no capacity limit. Its consumed value is 0 when its consumption is
+    // not tracked.
     bool unlimited = 5;
     // Whether the counter has any remaining capacity
     bool has_remaining_capacity = 6;

@@ -47,6 +47,10 @@ service MediaProcessing {
   //
   // Returns results after data is completely received and processed.
   rpc Split(stream SplitRequest) returns (stream SplitResponse);
+  // Lists input media formats (containers) and audio codecs supported by the
+  // microservice. The lists are obtained from the FFmpeg build bundled with the
+  // microservice.
+  rpc ListSupportedFormats(ListSupportedFormatsRequest) returns (ListSupportedFormatsResponse);
 }
 
 // The top-level message sent by the client for the <code>Convert</code> method.
@@ -211,4 +215,64 @@ message SplitResult {
 message SplitResponse {
   // Result containing split audio data.
   SplitResult result = 1;
+}
+
+// The top-level message sent by the client for the <code>ListSupportedFormats</code>
+// method.
+message ListSupportedFormatsRequest {}
+
+// An input media format (container) supported by the microservice.
+//
+// A supported format means the microservice can read the structure of the file,
+// not that it can decode the audio inside. Many formats are general containers
+// that may hold audio encoded by various codecs, e.g. Matroska
+// (<code>mkv</code>, <code>webm</code>), MP4 / QuickTime (<code>mp4</code>,
+// <code>mov</code>), AVI, ASF (<code>wma</code>), Ogg or even WAV. Processing of
+// a file in a supported format fails if its audio is encoded by a codec not
+// listed in <code>ListSupportedFormatsResponse.audio_codecs</code>, or if the
+// file contains no audio at all.
+message MediaFormat {
+  // FFmpeg names of the format. A single format may be known under several
+  // names, e.g. <code>["mov", "mp4", "m4a", "3gp", "3g2", "mj2"]</code>.
+  repeated string names = 1;
+
+  // Human-readable description of the format, e.g. <code>QuickTime / MOV</code>.
+  string description = 2;
+
+  // Common file extensions of the format without the leading dot,
+  // e.g. <code>["mov", "mp4", "m4a"]</code>. May be empty if FFmpeg does not
+  // associate any extension with the format.
+  repeated string extensions = 3;
+
+  // MIME types of the format, e.g. <code>["audio/mpeg"]</code>. May be empty if
+  // FFmpeg does not associate any MIME type with the format.
+  repeated string mime_types = 4;
+}
+
+// An audio codec the microservice is able to decode.
+message AudioCodec {
+  // FFmpeg name of the codec, e.g. <code>mp3</code>.
+  string name = 1;
+
+  // Human-readable description of the codec, e.g. <code>MP3 (MPEG audio layer 3)</code>.
+  string description = 2;
+}
+
+// The top-level message returned to the client by the <code>ListSupportedFormats</code>
+// method.
+message ListSupportedFormatsResponse {
+  // Input media formats (containers) the microservice is able to read. Audio is
+  // extracted also from video containers. Formats that cannot contain audio or that
+  // the microservice cannot detect from the file content are not listed. The raw
+  // formats <code>s16le</code>, <code>s32le</code>, <code>mulaw</code> and
+  // <code>alaw</code> require <code>RawAudioConfig</code> to be set in the request,
+  // with the matching <code>RawAudioConfig.AudioEncoding</code>.
+  repeated MediaFormat formats = 1;
+
+  // Audio codecs the microservice is able to decode. A file can be processed only
+  // if both its format and the codec of its audio are supported.
+  repeated AudioCodec audio_codecs = 2;
+
+  // Version of the FFmpeg build used by the microservice.
+  string ffmpeg_version = 3;
 }

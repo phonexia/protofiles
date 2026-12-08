@@ -1,5 +1,13 @@
 # Phonexia gRPC application interface
 
+## 2.33.0 (2026-12-08)
+### Added
+- `ListSupportedFormats` RPC to `MediaProcessing` service in `phonexia.grpc.technologies.media_processing.v1`
+  listing the input media formats and audio codecs supported by the microservice
+### Changed
+- Renamed the `BillingCounter` message to `Counter` and the `billing_counters` field of `LicensingInfoResult` to
+  `counters` in the beta `phonexia.grpc.common.beta.Licensing` service
+
 ## 2.32.0 (2026-11-10)
 ### Added
 - `ExtractStream` streaming RPC to `VoiceprintExtraction` service in
